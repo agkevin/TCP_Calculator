@@ -1,0 +1,119 @@
+<!DOCTYPE html SYSTEM "-//W3C//DTD VALHTML Strict//EN">
+  <html xmlns="http://www.staubli.com/robotics/2016/03/valhtml">
+    <head>
+      <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></meta>
+      <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"></meta>
+      <meta http-equiv="Pragma" content="no-cache"></meta>
+      <meta http-equiv="Expires" content="0"></meta>
+      <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"></meta>
+      <script type="text/javascript" src="/vendor/libs/stblUserPage.min.js"></script>
+      <link href="/vendor/libs/up.min.v2.css" rel="stylesheet" media="all" type="text/css"></link>
+      <meta name="src-version" content="8.23.2"></meta>
+	  <style>
+      /* Flexbox Application Shell for SP2 / SP2+ */
+      html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden; /* Prevent full-page bounce */
+        font-family: Arial, sans-serif;
+        background-color: #F8F9FA;
+      }
+
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px;
+      }
+
+      /* Fixed Top Header */
+      .app-header {
+        flex: 0 0 auto;
+        margin-bottom: 10px;
+      }
+
+      /* Scrollable Middle Content */
+      .app-content {
+        flex: 1 1 auto;
+        overflow-y: auto;
+        box-sizing: border-box;
+        padding-right: 2px;
+      }
+
+      /* Fixed Bottom Footer Buttons */
+      .app-footer {
+        flex: 0 0 auto;
+        margin-top: 10px;
+        padding-top: 8px;
+        background-color: #F8F9FA;
+        border-top: 1px solid #DEE2E6;
+      }
+
+      /* Collapsible CSS Classes */
+      .card-visible {
+        display: block;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+
+      .card-collapsed {
+        display: none !important;
+      }
+	  </style>
+	 </head>
+    <body>
+      <div class="app-shell">
+        <!-- FIXED TOP HEADER -->
+        <div class="app-header">
+          <label id="lblTitle" style="display: block; width: 100%; box-sizing: border-box; background-color: #005A9C; color: #FFFFFF; padding: 12px; border-radius: 6px; text-align: center; font-size: 18px; font-weight: bold; white-space: normal; word-wrap: break-word;">TCP CALIBRATION WIZARD</label>
+        </div>
+        <!-- MIDDLE CONTENT AREA (SCROLLS IF NEEDED) -->
+        <div class="app-content">
+          <!-- Step Instruction Card -->
+          <label style="display: block; width: 100%; box-sizing: border-box; background-color: #FFFFFF; border: 1px solid #DEE2E6; border-left: 5px solid #005A9C; padding: 10px; border-radius: 4px; margin-bottom: 12px; white-space: normal; word-wrap: break-word;">
+            <label style="font-size: 12px; color: #6C757D; font-weight: bold; display: block;">STEP INSTRUCTION:</label>
+            <label id="lblInstructions" style="font-size: 15px; font-weight: bold; color: #212529; display: block; margin-top: 2px; white-space: normal; word-wrap: break-word;">Setup Pointers</label>
+          </label>
+          <!-- Centered Step Help Image (Fixed 220px Height) -->
+          <label style="display: block; width: 100%; text-align: center; box-sizing: border-box; margin-bottom: 12px;"><img id="imgStep" src="img/Attach_Pointer.png" style="display: block; margin: 0 auto; max-width: 100%; height: 220px; border-radius: 6px; border: 1px solid #DEE2E6; object-fit: contain;"></img>
+</label>
+          <!-- Selectively Collapsible Orientation Gauge -->
+          <label id="lblTiltContainer" class="card-collapsed">
+            <label style="display: block; width: 100%; box-sizing: border-box; background-color: #F1F3F5; padding: 10px; font-size: 14px; font-weight: bold; margin-bottom: 8px; white-space: normal; word-wrap: break-word;">
+              <label>Total Orientation Difference</label>
+              <label id="lblTotalTilt" style="float: right; font-weight: bold; color: #005A9C;">0.0 deg</label>
+            </label>
+            <label style="display: block; width: 100%; box-sizing: border-box; background-color: #FFFFFF; border: 2px solid #005A9C; border-radius: 6px; padding: 10px; text-align: center; white-space: normal; word-wrap: break-word;">
+              <label style="font-size: 11px; color: #6C757D; font-weight: bold; display: block; margin-bottom: 4px;">POSITION CHECK STATUS</label>
+              <label id="lblDispersion" style="font-size: 14px; font-weight: bold; color: #D9534F; display: block; white-space: normal; word-wrap: break-word;">[ STANDBY ]</label>
+            </label>
+          </label>
+          <!-- Selectively Collapsible Result Box -->
+          <label id="lblResultContainer" class="card-collapsed">
+            <label style="display: block; width: 100%; box-sizing: border-box; background-color: #FFFFFF; border: 1px solid #DEE2E6; border-left: 5px solid #005A9C; padding: 10px; border-radius: 4px; margin-bottom: 8px; white-space: normal; word-wrap: break-word;">
+              <label style="font-size: 12px; color: #6C757D; font-weight: bold; display: block; margin-bottom: 4px;">CALCULATED TCP:</label>
+              <label id="lblXYZResult" style="font-size: 15px; font-weight: bold; color: #005A9C; display: block; white-space: normal; word-wrap: break-word;">X: 0.00  Y: 0.00  Z: 0.00 mm</label>
+            </label>
+            <label style="display: block; width: 100%; box-sizing: border-box; background-color: #FFFFFF; border: 2px solid #005A9C; border-radius: 6px; padding: 10px; text-align: center; white-space: normal; word-wrap: break-word;">
+              <label style="font-size: 11px; color: #6C757D; font-weight: bold; display: block; margin-bottom: 4px;">PRECISION / RESIDUAL ERROR</label>
+              <label id="lblResidualStatus" style="font-size: 14px; font-weight: bold; color: #28A745; display: block; white-space: normal; word-wrap: break-word;">[ EXCELLENT ]</label>
+            </label>
+          </label>
+          <!-- Operator Guidance Footer -->
+          <label style="display: block; width: 100%; box-sizing: border-box; background-color: #E7F5FF; border: 1px solid #A5D8FF; padding: 10px; border-radius: 4px; font-size: 12px; color: #1864AB; margin-bottom: 12px; white-space: normal; word-wrap: break-word; line-height: 1.4;">
+            <label id="lblInstructionTip" style="display: block; white-space: normal; word-wrap: break-word;">Welcome to the TCP Calibration Wizard. Press Start to begin.</label>
+          </label>
+        </div>
+        <!-- FIXED BOTTOM FOOTER BUTTONS -->
+        <div class="app-footer">
+          <label style="display: block; width: 100%; box-sizing: border-box; text-align: center;">
+            <button id="btnBack" style="width: 45%; height: 48px; font-size: 14px; font-weight: bold; background-color: #6C757D; color: #FFFFFF; border: none; border-radius: 4px; margin-right: 5%;">&lt; BACK</button>
+            <button id="btnNext" style="width: 45%; height: 48px; font-size: 14px; font-weight: bold; background-color: #005A9C; color: #FFFFFF; border: none; border-radius: 4px;">START &gt;</button>
+          </label>
+        </div>
+      </div>
+    </body>
+  </html>

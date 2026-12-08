@@ -1,0 +1,19 @@
+{
+  "version": "1.0",
+  "bindings": [],
+  "callbacks": [
+    {
+      "id": "btnNext",
+      "event": "click",
+      "data": "uiOnNextClicked",
+      "priority": 10
+    },
+    {
+      "id": "btnBack",
+      "event": "click",
+      "data": "uiOnBackClicked",
+      "priority": 10
+    }
+  ],
+  "events": []
+}

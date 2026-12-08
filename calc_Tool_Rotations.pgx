@@ -1,0 +1,42 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Tool_Rotations">
+    <Description><![CDATA[Calculate TCP output RX RY RZ]]></Description>
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_pTeachMe" type="pointRx" xsi:type="array" use="reference" />
+      <Parameter name="x_pAlong_X" type="pointRx" xsi:type="array" use="reference" />
+      <Parameter name="x_pAlong_Y" type="pointRx" xsi:type="array" use="reference" />
+      <Parameter name="x_tOutput_Tool" type="tool" xsi:type="array" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_fToolFrame" type="frame" xsi:type="array" size="1" />
+      <Local name="l_nError" type="num" xsi:type="array" size="1" />
+      <Local name="l_trFlange" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trFrame" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trToolRot" type="trsf" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // 1. Build an orthonormal coordinate frame from Origin, +X axis, and +Y plane 
+  // setFrame(pOrigin, pAxisOx, pPlaneOxy, fResult)
+  l_fToolFrame=world
+  l_nError=setFrame(x_pTeachMe[0],x_pAlong_X,x_pAlong_Y,l_fToolFrame)
+  if (l_nError!=0)
+    popUpMsg("Orientation Calc Failed: Taught points are collinear")
+    return
+  endIf
+  // 2. Extract flange transformation at baseline pose 
+  l_trFlange=position(x_pTeachMe[0],world)
+
+  // 3. Extract computed frame transformation in world coordinates 
+  l_trFrame=position(l_fToolFrame,world)
+
+  // 4. Compute tool rotation relative to flange: ToolRot = !Flange * Frame 
+  l_trToolRot=!l_trFlange*l_trFrame
+
+  // 5. Assign rotational offsets (rx, ry, rz) 
+  x_tOutput_Tool.trsf.rx=l_trToolRot.rx
+  x_tOutput_Tool.trsf.ry=l_trToolRot.ry
+  x_tOutput_Tool.trsf.rz=l_trToolRot.rz
+end]]></Code>
+  </Program>
+</Programs>

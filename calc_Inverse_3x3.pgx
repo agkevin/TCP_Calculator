@@ -1,0 +1,53 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Inverse_3x3">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_nAtA" type="num" xsi:type="array" use="reference" dimensions="2" />
+      <Parameter name="x_nInv" type="num" xsi:type="array" use="reference" dimensions="2" />
+      <Parameter name="x_nDet" type="num" xsi:type="array" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nCoff00" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff01" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff02" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff10" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff11" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff12" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff20" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff21" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCoff22" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  //Calculate cofactors of 3x3 matrix 
+  l_nCoff00=(x_nAtA[1,1]*x_nAtA[2,2])-(x_nAtA[1,2]*x_nAtA[2,1])
+  l_nCoff01=-(x_nAtA[1,0]*x_nAtA[2,2])-(x_nAtA[1,2]*x_nAtA[2,0])
+  l_nCoff02=(x_nAtA[1,0]*x_nAtA[2,1])-(x_nAtA[1,1]*x_nAtA[2,0])
+
+  l_nCoff10=-(x_nAtA[0,1]*x_nAtA[2,2])-(x_nAtA[0,2]*x_nAtA[2,1])
+  l_nCoff11=(x_nAtA[0,0]*x_nAtA[2,2])-(x_nAtA[0,2]*x_nAtA[2,0])
+  l_nCoff12=-(x_nAtA[0,0]*x_nAtA[2,1])-(x_nAtA[0,1]*x_nAtA[2,0])
+
+  l_nCoff20=(x_nAtA[0,1]*x_nAtA[1,2])-(x_nAtA[0,2]*x_nAtA[1,1])
+  l_nCoff21=-(x_nAtA[0,0]*x_nAtA[1,2])-(x_nAtA[0,2]*x_nAtA[1,0])
+  l_nCoff22=(x_nAtA[0,0]*x_nAtA[1,1])-(x_nAtA[0,1]*x_nAtA[1,0])
+
+  //Compute dterminant
+  x_nDet=(x_nAtA[0,0]*l_nCoff00)+(x_nAtA[0,1]*l_nCoff01)+(x_nAtA[0,2]*l_nCoff02)
+
+  //Invert if non-singular
+  if (abs(x_nDet)>1e-6)
+    x_nInv[0,0]=l_nCoff00/x_nDet
+    x_nInv[0,1]=l_nCoff10/x_nDet
+    x_nInv[0,2]=l_nCoff20/x_nDet
+
+    x_nInv[1,0]=l_nCoff01/x_nDet
+    x_nInv[1,1]=l_nCoff11/x_nDet
+    x_nInv[1,2]=l_nCoff21/x_nDet
+
+    x_nInv[2,0]=l_nCoff02/x_nDet
+    x_nInv[2,1]=l_nCoff12/x_nDet
+    x_nInv[2,2]=l_nCoff22/x_nDet
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Residuals">
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_pTeachMe" type="pointRx" xsi:type="array" use="reference" />
+      <Parameter name="x_tNewTool" type="tool" xsi:type="element" use="reference" />
+      <Parameter name="x_nMeanErr" type="num" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nDist" type="num" xsi:type="array" size="4" />
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSum" type="num" xsi:type="array" size="1" />
+      <Local name="l_trAtFlange" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trCentroid" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trTipWorld" type="trsf" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  //Residual error range
+  //<0.5 mm - Good precision between all 4 taught points, tool angles had sufficient spread
+  //0.5-1 mm - Acceptable for general pick and place, check if tool is deflected
+  //>1 mm - Poor calibration, tool will "wobble" as the robot changes wrist configuration,
+  // re-teach the 4 points with a larger angular variation and precision.
+  //
+  //1. Calculate physical tip position location in world coordinates
+  for l_nI=0 to 3
+    l_trAtFlange=position(x_pTeachMe[l_nI],world)
+    //Multiply flange transformation by tool offset transformation
+    l_trTipWorld=l_trAtFlange*x_tNewTool.trsf
+    l_trCentroid.x=l_trCentroid.x+l_trTipWorld.x
+    l_trCentroid.y=l_trCentroid.y+l_trTipWorld.y
+    l_trCentroid.z=l_trCentroid.z+l_trTipWorld.z
+  endFor
+
+  //2. Compute average centroid 
+  l_trCentroid.x=l_trCentroid.x/4
+  l_trCentroid.y=l_trCentroid.y/4
+  l_trCentroid.z=l_trCentroid.z/4
+
+  //3. Compute distance deviation of each position from centroid
+  l_nSum=0
+  for l_nI=0 to 3
+    l_trAtFlange=position(x_pTeachMe[l_nI],world)
+    l_trTipWorld=l_trAtFlange*x_tNewTool.trsf
+    l_nDist[l_nI]=distance(l_trTipWorld,l_trCentroid)
+    l_nSum=l_nSum+l_nDist
+  endFor
+
+  //4. Return average error
+  x_nMeanErr=l_nSum/4
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="uiOnBackClicked">
+    <Code><![CDATA[begin
+  // Event callback when operator clicks btnBack (CANCEL / BACK) program onBackClicked()
+  if(nUI_CurrentStep>0)
+    //Skip step 5 on back click
+    if nUI_CurrentStep==6
+      //Skip step 5, go to step 4
+      nUI_CurrentStep=4
+      call uiUpdateStep()
+    elseIf nUI_CurrentStep==8
+      //Exit program after all steps in the wizard
+      call stop()
+    else
+      // Return to previous step in steps 1,2,3,4,7
+      nUI_CurrentStep=nUI_CurrentStep-1
+      call uiUpdateStep()
+    endIf
+  elseIf nUI_CurrentStep==0
+    //Exit app if at the begining of the wizard
+    call stop()
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

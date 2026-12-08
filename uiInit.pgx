@@ -1,0 +1,57 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="uiInit">
+    <Locals>
+      <Local name="l_nErr" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // ================================================================= 
+  // PROGRAM: uiInit // Initializes UI defaults, binds HTML elements and click events 
+  // =================================================================
+  // 1. Init UI Global Variables for Step 0 
+  sUI_Title="TCP CALIBRATION WIZARD"
+  sUI_StepInstructions="Setup Pointers"
+  sUI_ImageSrc="img/Attach_Pointer.png"
+  sUI_TotalTilt="0.0 deg"
+  sUI_DispersionStatus="[ READY TO START ]"
+  sUI_InstructionTip="Attach calibration pointer and reference pin. Select 'flange' tool on pendant, then press START."
+  sUI_BtnNextText="START >"
+  sUI_BtnBackText="< EXIT"
+  sUI_XYZResult=""
+  sUI_ResidualStatus=""
+  sUI_DispersionColor="#D9534F"
+  sUI_TiltClass="card-collapsed"
+  sUI_ResultClass="card-collapsed"
+
+  // 2. Bind VAL3 string variables to HTML element IDs 
+  userPageBind("pgTcpWizard","lblTitle","innerHTML",sUI_Title,1,"r1",1)
+  userPageBind("pgTcpWizard","lblInstructions","innerHTML",sUI_StepInstructions,1,"r1",1)
+  userPageBind("pgTcpWizard","imgStep","src",sUI_ImageSrc,1,"r1",1)
+  userPageBind("pgTcpWizard","lblTotalTilt","innerHTML",sUI_TotalTilt,1,"r1",1)
+  userPageBind("pgTcpWizard","lblDispersion","innerHTML",sUI_DispersionStatus,1,"r1",1)
+  userPageBind("pgTcpWizard","lblInstructionTip","innerHTML",sUI_InstructionTip,1,"r",1)
+  userPageBind("pgTcpWizard","btnNext","innerHTML",sUI_BtnNextText,1,"r1",1)
+  userPageBind("pgTcpWizard","btnBack","innerHTML",sUI_BtnBackText,1,"r1",1)
+  userPageBind("pgTcpWizard","lblXYZResult","innerHTML",sUI_XYZResult,1,"r1",1)
+  userPageBind("pgTcpWizard","lblResidualStatus","innerHTML",sUI_ResidualStatus,1,"r1",1)
+  userPageBind("pgTcpWizard","lblDispersion","style.color",sUI_DispersionColor,1,"r1",1)
+  userPageBind("pgTcpWizard","lblTiltContainer","className",sUI_TiltClass,1,"r1",1)
+  userPageBind("pgTcpWizard","lblResultContainer","className",sUI_ResultClass,1,"r1",1)
+
+  //3. Display SP2 Graphical User Page
+  l_nErr=userPage("pgTcpWizard")
+  if (l_nErr!=0)
+    popUpMsg("Error loading SP2 UserPage: pgTcpWizard.html not found!")
+  endIf
+
+  //4. Initialize wizard step
+  nUI_CurrentStep=0
+  call uiUpdateStep()
+
+  //5. Launch UI refresh task
+  if taskStatus("tsk_uiRefresh")==-1
+    taskCreate "tsk_uiRefresh",10,tsk_uiRefresh()
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Transform_To_Matrix">
+    <Description><![CDATA[//Inputs: 
+  //    &x_trIn (transformation with rx, ry and rz in degrees), 
+  //    x_nIndex (for loop counter),
+  //    &x_nMatrix3D (3D matrix to be rotated)
+  //Output: nRotationalMatrix (global variable, updated at x_nIndex)]]></Description>
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_trIn" type="trsf" xsi:type="array" use="reference" />
+      <Parameter name="x_nIndex" type="num" xsi:type="element" />
+      <Parameter name="x_nMatrix3D" type="num" xsi:type="array" use="reference" dimensions="3" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nCosX" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCosY" type="num" xsi:type="array" size="1" />
+      <Local name="l_nCosZ" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSineX" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSineY" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSineZ" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  //Inputs: 
+  //    &x_trIn (transformation with rx, ry and rz in degrees), 
+  //    x_nIndex (for loop counter),
+  //    &x_nMatrix3D (3D matrix to be rotated)
+  //Output: &x_nMatrix3D (global variable, updated at x_nIndex)
+  //
+  //1. Declare sine and cosine of taught RX RY RZ values
+  l_nCosX=cos(x_trIn.rx)
+  l_nSineX=sin(x_trIn.rx)
+  l_nCosY=cos(x_trIn.ry)
+  l_nSineY=sin(x_trIn.ry)
+  l_nCosZ=cos(x_trIn.rz)
+  l_nSineZ=sin(x_trIn.rz)
+
+  //2. Rotate - 3x3 Rotation matrix (Tait-Bryan XYZ convention)
+  x_nMatrix3D[x_nIndex,0,0]=l_nCosY*l_nCosZ
+  x_nMatrix3D[x_nIndex,0,1]=-l_nCosY*l_nSineZ
+  x_nMatrix3D[x_nIndex,0,2]=l_nSineY
+
+  x_nMatrix3D[x_nIndex,1,0]=l_nSineX*l_nSineY*l_nCosZ+l_nCosX*l_nSineZ
+  x_nMatrix3D[x_nIndex,1,1]=-l_nSineX*l_nSineY*l_nSineZ+l_nCosX*l_nCosZ
+  x_nMatrix3D[x_nIndex,1,2]=-l_nSineX*l_nCosY
+
+  x_nMatrix3D[x_nIndex,2,0]=-l_nCosX*l_nSineY*l_nCosZ+l_nSineX*l_nSineZ
+  x_nMatrix3D[x_nIndex,2,1]=l_nCosX*l_nSineY*l_nSineZ+l_nSineX*l_nCosZ
+  x_nMatrix3D[x_nIndex,2,2]=l_nCosX*l_nCosY
+end]]></Code>
+  </Program>
+</Programs>

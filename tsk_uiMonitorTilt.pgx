@@ -1,0 +1,72 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="tsk_uiMonitorTilt">
+    <Locals>
+      <Local name="l_nDiffBase" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDiffPrev" type="num" xsi:type="array" size="1" />
+      <Local name="l_pCurrent" type="pointRx" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  while (true)
+    // Only monitor live tilt during tilted pose steps (Steps 2, 3, 4) 
+    if (nUI_CurrentStep>=2 and nUI_CurrentStep<=4)
+      l_pCurrent=here(flange,world)
+      // 1. Angle relative to Pos 0 Baseline (pTeachMe[0]) 
+      call calc_Angle_Difference(pTeachMe[0],l_pCurrent,l_nDiffBase)
+      sUI_TotalTilt=toString("6.1",l_nDiffBase)+" deg"
+      // 2. Step-specific evaluation 
+      switch nUI_CurrentStep
+        case 2
+          // Position 1: Only check against Pos 0 Baseline 
+          if (l_nDiffBase>=25)
+            sUI_DispersionStatus="[ POSITION OK (>= 25.0 deg) ]"
+            bUI_AngleOk=true
+            sUI_DispersionColor="#28A745"
+          else
+            sUI_DispersionStatus="[ JOG WRIST MORE (< 25.0 deg) ]"
+            sUI_DispersionColor="#D9534F"
+            bUI_AngleOk=false
+          endIf
+        break
+        case 3
+          // Position 2: Check vs Pos 0 AND separation from Pos 1 (pTeachMe[1]) 
+          call calc_Angle_Difference(pTeachMe[1],l_pCurrent,l_nDiffPrev)
+          if (l_nDiffPrev<10)
+            sUI_DispersionStatus="[ STILL AT POSITION 2 - TILT TOWARDS +RX ]"
+            bUI_AngleOk=false
+            sUI_DispersionColor="#D9534F"
+          elseIf (l_nDiffBase>=25 and l_nDiffPrev>=20)
+            sUI_DispersionStatus="[ POSITION OK (DISTINCT POS) ]"
+            bUI_AngleOk=true
+            sUI_DispersionColor="#28A745"
+          else
+            sUI_DispersionStatus="[ JOG WRIST TOWARDS +RX ]"
+            bUI_AngleOk=false
+            sUI_DispersionColor="#D9534F"
+          endIf
+        break
+        case 4
+          // Position 3: Check vs Pos 0 AND separation from Pos 2 (pTeachMe[2]) 
+          call calc_Angle_Difference(pTeachMe[2],l_pCurrent,l_nDiffPrev)
+          if (l_nDiffPrev<10)
+            sUI_DispersionStatus="[ STILL AT POSITION 3 - TILT TOWARDS -RY ]"
+            bUI_AngleOk=false
+            sUI_DispersionColor="#D9534F"
+          elseIf (l_nDiffBase>=25 and l_nDiffPrev>=20)
+            sUI_DispersionStatus="[ POSITION OK (DISTINCT POS) ]"
+            bUI_AngleOk=true
+            sUI_DispersionColor="#28A745"
+          else
+            sUI_DispersionStatus="[ JOG WRIST TOWARDS -RY ]"
+            bUI_AngleOk=false
+            sUI_DispersionColor="#D9534F"
+          endIf
+        break
+      endSwitch
+    endIf
+    // Yield CPU back to controller scheduler (100 ms loop cycle) 
+    delay(0.1)
+  endWhile
+end]]></Code>
+  </Program>
+</Programs>

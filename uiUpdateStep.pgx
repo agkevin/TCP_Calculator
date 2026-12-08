@@ -1,0 +1,132 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="uiUpdateStep">
+    <Code><![CDATA[begin
+  // ================================================================= 
+  // PROGRAM: uiUpdateStep 
+  // Updates UI string variables based on the active wizard step 
+  // =================================================================
+  switch nUI_CurrentStep
+    // ------------------------------------------------------------- 
+    // STEP 0: Setup Pointers & Welcome 
+    // ------------------------------------------------------------- 
+    case 0
+      sUI_Title="TOOL CENTER POINT WIZARD"
+      sUI_StepInstructions="Setup Pointers"
+      sUI_ImageSrc="img/Attach_Pointer.png"
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="This wizard guides into teaching 6 points for TCP calculation! SETUP: Attach pointer to the robot flange or suction cups and place reference counter pointer on the table. From 'JOG' menu, select 'FRAME' jog mode, then press START."
+      sUI_BtnNextText="START >"
+      sUI_BtnBackText="< EXIT WIZARD"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 1: Initial point Teaching (pTeachMe[0]) 
+    // ------------------------------------------------------------- 
+    case 1
+      sUI_Title="STEP 1 OF 6: INITIAL POINT"
+      sUI_StepInstructions="Teach Initial Point with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Pos0.png"
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Move pointer tip straight down. Then using XYZ buttons align tip against counter pointer. Press TEACH INITIAL POINT when aligned."
+      sUI_BtnNextText="TEACH INITIAL POINT"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 2: Teach Titlted Position (pTeachMe[1]) 
+    // ------------------------------------------------------------- 
+    case 2
+      sUI_Title="STEP 2 OF 6: TILT POSITION"
+      sUI_StepInstructions="Tilt Tool ~30 deg +RX with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Pos1.png"
+      sUI_TiltClass="card-visible"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
+      sUI_BtnNextText="TEACH POSITION 2"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 3: Teach Tilted Position (pTeachMe[2]) 
+    // ------------------------------------------------------------- 
+    case 3
+      sUI_Title="STEP 3 OF 6: TILT POSITION"
+      sUI_StepInstructions="Tilt Tool ~30 deg -RX with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Pos2.png"
+      sUI_TiltClass="card-visible"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
+      sUI_BtnNextText="TEACH POSTION 3"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 4: Teach Tilted Position (pTeachMe[3]) 
+    // ------------------------------------------------------------- 
+    case 4
+      sUI_Title="STEP 4 OF 6: TILT POSITION"
+      sUI_StepInstructions="Tilt Tool ~30 deg -RY with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Pos3.png"
+      sUI_TiltClass="card-visible"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
+      sUI_BtnNextText="TEACH POSITION 4"
+      sUI_BtnBackText="< BACK"
+    break
+    // -------------------------------------------------------------
+    // STEP 5: Review Calculated XYZ & Residual Quality (this is skipped, results will be shown at the end case 8)
+    // ------------------------------------------------------------- 
+    case 5
+      sUI_Title="STEP 5 OF 7: XYZ POSITION RESULT"
+      sUI_StepInstructions="Review Calculated Tool Tip (XYZ)"
+      sUI_ImageSrc=""
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-visible"
+      sUI_InstructionTip="Verify calculated tip position and residual error. Press NEXT to teach +X alignment axis."
+      sUI_BtnNextText="NEXT >"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 6: Teach Point Along +X (pAlong_X)
+    // ------------------------------------------------------------- 
+    case 6
+      sUI_Title="STEP 5 OF 6: ALONG +X AXIS"
+      sUI_StepInstructions="Teach Point Along +X Axis with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Along_X.png"
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Jog tool away from reference pin purely along physical tool +X direction (minimum 30 mm). Press TEACH."
+      sUI_BtnNextText="TEACH +X POINT"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 7: Teach Point Along +Y (pAlong_Y) 
+    // ------------------------------------------------------------- 
+    case 7
+      sUI_Title="STEP 6 OF 6: ALONG +Y AXIS"
+      sUI_StepInstructions="Teach Point Along +Y Axis with 'FRAME' jog mode"
+      sUI_ImageSrc="img/Along_Y.png"
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-collapsed"
+      sUI_InstructionTip="Jog tool away from reference pin purely along physical tool +Y direction (minimum 30 mm). Press TEACH."
+      sUI_BtnNextText="TEACH +Y POINT"
+      sUI_BtnBackText="< BACK"
+    break
+    // ------------------------------------------------------------- 
+    // STEP 8: Review & Save Calculated TCP 
+    // ------------------------------------------------------------- 
+    case 8
+      sUI_Title="CALCULATION COMPLETE"
+      sUI_StepInstructions="Review & Save Tool Result"
+      sUI_ImageSrc=""
+      sUI_TiltClass="card-collapsed"
+      sUI_ResultClass="card-visible"
+      sUI_InstructionTip="Review calculated TCP transformation and residual error. Press SAVE TO TOOL to update."
+      sUI_BtnNextText="SAVE TO TOOL"
+      sUI_BtnBackText="< EXIT WIZARD"
+    break
+  endSwitch
+  // Immediately refresh HMI view on step change
+  userPageRefresh()
+end]]></Code>
+  </Program>
+</Programs>

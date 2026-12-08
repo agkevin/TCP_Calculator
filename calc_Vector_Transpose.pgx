@@ -1,0 +1,26 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Vector_Transpose">
+    <Description><![CDATA[//Computes AtB = A^T * B (Matrix A is 9x3 and Vector B is array of 9, Matrix AtB is array of 3)]]></Description>
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_nMatrixA" type="num" xsi:type="array" use="reference" dimensions="2" />
+      <Parameter name="x_nVectorB" type="num" xsi:type="array" use="reference" />
+      <Parameter name="x_nAtB" type="num" xsi:type="array" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nK" type="num" xsi:type="array" size="1" />
+      <Local name="l_nSum" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  //Computes AtB = A^T * B (Matrix A is 9x3 and Vector B is array of 9, Matrix AtB is array of 3)
+  for l_nI=0 to 2
+    l_nSum=0
+    for l_nK=0 to 8
+      l_nSum=l_nSum+x_nMatrixA[l_nK,l_nI]*x_nVectorB[l_nK]
+    endFor
+    x_nAtB[l_nI]=l_nSum
+  endFor
+end]]></Code>
+  </Program>
+</Programs>

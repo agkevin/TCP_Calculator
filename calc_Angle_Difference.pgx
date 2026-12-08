@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Angle_Difference">
+    <Description><![CDATA[//]]></Description>
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_pPointA" type="pointRx" xsi:type="element" />
+      <Parameter name="x_pPointB" type="pointRx" xsi:type="element" />
+      <Parameter name="x_nAngleDiff" type="num" xsi:type="array" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_trA" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trB" type="trsf" xsi:type="array" size="1" />
+      <Local name="l_trRel" type="trsf" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  l_trA=position(x_pPointA,world)
+  l_trB=position(x_pPointB,world)
+  // Relative transformation from A to B 
+  l_trRel=!l_trA*l_trB
+  // Magnitude of relative rotation angles 
+  x_nAngleDiff=sqrt(l_trRel.rx*l_trRel.rx+l_trRel.ry*l_trRel.ry)
+end]]></Code>
+  </Program>
+</Programs>

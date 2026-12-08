@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="start">
+    <Locals>
+      <Local name="l_nMeanErr" type="num" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  call uiInit()
+
+  //call calc_Tool_XYZ(pTeachMe,tOutput_Tool,l_nMeanErr)
+  //call calc_Tool_Rotations(pTeachMe,pAlong_X,pAlong_Y,tOutput_Tool)
+  //Log results
+  //logMsg("4 points average error = "+toString(".2",l_nMeanErr)+" mm")
+  //logMsg("TCP Offset RZ = "+toString("",tOutput_Tool.trsf.rz)+" deg")
+  //logMsg("TCP Offset RY = "+toString("",tOutput_Tool.trsf.ry)+" deg")
+  //logMsg("TCP Offset RX = "+toString("",tOutput_Tool.trsf.rx)+" deg")
+  //logMsg("TCP Offset Z = "+toString("",tOutput_Tool.trsf.z)+" mm")
+  //logMsg("TCP Offset Y = "+toString("",tOutput_Tool.trsf.y)+" mm")
+  //logMsg("TCP Offset X = "+toString("",tOutput_Tool.trsf.x)+" mm")
+end]]></Code>
+  </Program>
+</Programs>

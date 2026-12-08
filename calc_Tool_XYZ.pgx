@@ -1,0 +1,91 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="calc_Tool_XYZ">
+    <Description><![CDATA[Inputs: x_pTeachMe[0...3] (Point array taught at the reference tip using flange)
+Outputs: &x_tNewTool (tool variable updated with calculated TCP offest)
+Return: &x_nError (0 = success, -1 = Math singularity/insufficient orientation variation)]]></Description>
+    <Parameters xmlns="http://www.staubli.com/robotics/VAL3/Param/1">
+      <Parameter name="x_pTeachMe" type="pointRx" xsi:type="array" use="reference" />
+      <Parameter name="x_tOutput_Tool" type="tool" xsi:type="element" use="reference" />
+      <Parameter name="x_nMeanErr" type="num" xsi:type="element" use="reference" />
+    </Parameters>
+    <Locals>
+      <Local name="l_nAtA" type="num" xsi:type="array" size="3 3" />
+      <Local name="l_nAtB" type="num" xsi:type="array" size="3" />
+      <Local name="l_nDet" type="num" xsi:type="array" size="1" />
+      <Local name="l_nI" type="num" xsi:type="array" size="1" />
+      <Local name="l_nInv" type="num" xsi:type="array" size="3 3" />
+      <Local name="l_nJ" type="num" xsi:type="array" size="1" />
+      <Local name="l_nMatrix3D" type="num" xsi:type="array" size="4 3 3" />
+      <Local name="l_nMatrixA" type="num" xsi:type="array" size="9 3" />
+      <Local name="l_nRotationMatrices" type="num" xsi:type="array" size="6 7" />
+      <Local name="l_nRow" type="num" xsi:type="array" size="1" />
+      <Local name="l_nTranslationVector" type="num" xsi:type="array" size="4 3" />
+      <Local name="l_nVectorB" type="num" xsi:type="array" size="9" />
+      <Local name="l_trPos" type="trsf" xsi:type="array" size="4" />
+      <Local name="l_trResult" type="trsf" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  //Inputs:   &x_pTeachMe[0...3] Point array taught at the reference tip using flange
+  //Outputs:  &x_tOutput_Tool - tool variable updated with calculated TCP offest
+  //          &x_nMeanErr - Average error for the 4 points taught
+  //
+  //Local variables:
+  //    l_nI, l_nJ, l_nRow - counters
+  //    l_trPos[4] - 1D array storing the flange trasnsform for each of the 4 taught points
+  //    l_nMatrix3D[4,3,3] - 3D array storing the flange translation vectors XYZ for the 4 taught points,
+  //          indices [0..3,0..2]
+  //    l_nTranslationVector[4,3] - 2D array storing the flange translation vectors (XYZ), for 4 taught points
+  //          indices [0..3,0..2]
+  //    l_nMatrixA[9,3] - 2D array, matrix A, 9 rows x 3 columns
+  //    l_nVectorB[9] - 1D Vector system B
+  //
+  //1. Extract flange transformations relative to world 
+  for l_nI=0 to 3
+    l_trPos[l_nI]=position(x_pTeachMe[l_nI],world)
+    l_nTranslationVector[l_nI,0]=l_trPos[l_nI].x
+    l_nTranslationVector[l_nI,1]=l_trPos[l_nI].y
+    l_nTranslationVector[l_nI,2]=l_trPos[l_nI].z
+    //Convert Euler angles (RX, RY, RZ) to 3x3 Rotation matrix
+    call calc_Transform_To_Matrix(l_trPos[l_nI],l_nI,l_nMatrix3D)
+  endFor
+
+  //2. Build linear sysyem A*tcp = B using Position 0 as reference
+  l_nRow=0
+  for l_nI=1 to 3
+    for l_nJ=0 to 2
+      l_nMatrixA[l_nRow,0]=l_nMatrix3D[0,l_nJ,0]-l_nMatrix3D[l_nI,l_nJ,0]
+      l_nMatrixA[l_nRow,1]=l_nMatrix3D[0,l_nJ,1]-l_nMatrix3D[l_nI,l_nJ,1]
+      l_nMatrixA[l_nRow,2]=l_nMatrix3D[0,l_nJ,2]-l_nMatrix3D[l_nI,l_nJ,2]
+      l_nVectorB[l_nRow]=l_nTranslationVector[l_nI,l_nJ]-l_nTranslationVector[0,l_nJ]
+      l_nRow=l_nRow+1
+    endFor
+  endFor
+
+  //3. Solve for least squares (A^T*A)*tcp=(A^T*B)
+  call calc_Matrix_Transpose(l_nMatrixA,l_nAtA)
+  call calc_Vector_Transpose(l_nMatrixA,l_nVectorB,l_nAtB)
+
+  //4. Compute 3x3 inverse
+  call calc_Inverse_3x3(l_nAtA,l_nInv,l_nDet)
+  if (abs(l_nDet)<1e-6)
+    popUpMsg("TCP Calc Failed: Orientation variation between positions is too small.")
+    return
+  endIf
+
+  //5. Multiply inverse by AtB to solve XYZ
+  l_trResult.x=(l_nInv[0,0]*l_nAtB[0])+(l_nInv[0,1]*l_nAtB[1])+(l_nInv[0,2]*l_nAtB[2])
+  l_trResult.y=(l_nInv[1,0]*l_nAtB[0])+(l_nInv[1,1]*l_nAtB[1])+(l_nInv[1,2]*l_nAtB[2])
+  l_trResult.z=(l_nInv[2,0]*l_nAtB[0])+(l_nInv[2,1]*l_nAtB[1])+(l_nInv[2,2]*l_nAtB[2])
+  l_trResult.rx=0
+  l_trResult.ry=0
+  l_trResult.rz=0
+
+  //6. Apply TCP offset to tool 
+  x_tOutput_Tool.trsf=l_trResult
+
+  //7. Residual accuracy calculation
+  call calc_Residuals(x_pTeachMe,x_tOutput_Tool,x_nMeanErr)
+end]]></Code>
+  </Program>
+</Programs>

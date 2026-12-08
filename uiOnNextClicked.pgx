@@ -1,0 +1,153 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="uiOnNextClicked">
+    <Locals>
+      <Local name="l_nDiffBase" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDiffPos1" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDiffPos2" type="num" xsi:type="array" size="1" />
+      <Local name="l_nDist" type="num" xsi:type="array" size="1" />
+      <Local name="l_nResidualError" type="num" xsi:type="array" size="1" />
+      <Local name="l_pCurrent" type="pointRx" xsi:type="array" size="1" />
+      <Local name="l_sResidualStatus" type="string" xsi:type="array" size="1" />
+    </Locals>
+    <Code><![CDATA[begin
+  // ================================================================= 
+  // PROGRAM: uiOnNextClicked 
+  // Executes point teaching actions and advances wizard steps 
+  // =================================================================
+  l_pCurrent=here(flange,world)
+  switch (nUI_CurrentStep)
+    // Event callback when operator clicks btnNext (START > / TEACH / NEXT) 
+    case 0
+      // Advance from Setup Pointers (Step 0) to Initial Pos (Step 1) 
+      nUI_CurrentStep=1
+      call uiUpdateStep()
+    break
+    case 1
+      // Execute first position 0 recording (handled in Step 2) 
+      pTeachMe[0]=here(flange,world)
+      userPageAlert("Position 1 saved!")
+      nUI_CurrentStep=2
+      if taskStatus("tsk_uiMonitorTilt")==-1
+        taskCreate "tsk_uiMonitorTilt",100,tsk_uiMonitorTilt()
+        wait(taskStatus("tsk_uiMonitorTilt")==1)
+      endIf
+      call uiUpdateStep()
+    break
+    // Step 2: Teach Tilted Position 1 (~30 deg +X)
+    case 2
+      // Check angle vs Position 0 
+      call calc_Angle_Difference(pTeachMe[0],l_pCurrent,l_nDiffBase)
+      if (l_nDiffBase>=25)
+        pTeachMe[1]=l_pCurrent
+        userPageAlert("Position 2 saved!")
+        nUI_CurrentStep=3
+        call uiUpdateStep()
+      else
+        userPageAlert("Please tilt wrist at least 25.0 deg before teaching!")
+      endIf
+    break
+    // Step 3: Teach Tilted Pos 2 (~30 deg -X)
+    case 3
+      // Check angle vs Position 0 AND vs Position 1
+      call calc_Angle_Difference(pTeachMe[0],l_pCurrent,l_nDiffBase)
+      call calc_Angle_Difference(pTeachMe[1],l_pCurrent,l_nDiffPos1)
+
+      if (l_nDiffBase<25)
+        userPageAlert("Tilt wrist at least 25.0 deg from position 1!")
+      elseIf (l_nDiffPos1<20)
+        userPageAlert("Position 3 is too close to Position 2! Tilt wrist in a different direction (e.g. -RX).")
+      else
+        pTeachMe[2]=l_pCurrent
+        userPageAlert("Position 3 saved!")
+        nUI_CurrentStep=4
+        call uiUpdateStep()
+      endIf
+    break
+    case 4
+      // Check angle vs Position 0 AND vs Position 1 AND vs Position 2 
+      call calc_Angle_Difference(pTeachMe[0],l_pCurrent,l_nDiffBase)
+      call calc_Angle_Difference(pTeachMe[1],l_pCurrent,l_nDiffPos1)
+      call calc_Angle_Difference(pTeachMe[2],l_pCurrent,l_nDiffPos2)
+
+      if (l_nDiffBase<25)
+        userPageAlert("Tilt wrist at least 25.0 deg from position 1!")
+      elseIf (l_nDiffPos1<20 or l_nDiffPos2<20)
+        userPageAlert("Position 4 is too close to Position 2 or Position 3! Tilt wrist in a different direction (e.g. -RY).")
+      else
+        pTeachMe[3]=l_pCurrent
+        // Execute XYZ Least-Squares Solver Routine 
+        call calc_Tool_XYZ(pTeachMe,tOutput_Tool,l_nResidualError)
+        // Format XYZ result string for UI display 
+        sUI_XYZResult="X: "+toString("6.0",tOutput_Tool.trsf.x)
+        sUI_XYZResult=sUI_XYZResult+" Y: "+toString("6.0",tOutput_Tool.trsf.y)
+        sUI_XYZResult=sUI_XYZResult+" Z: "+toString("6.0",tOutput_Tool.trsf.z)+" mm"
+        // Evaluate Quality Thresholds 
+        if (l_nResidualError<=0.5)
+          sUI_ResidualStatus="[ EXCELLENT: "+toString("4.1",l_nResidualError)+" mm ]"
+          userPageAlert("Position 4 saved! Excellent precision: "+toString("4.",l_nResidualError)+" mm")
+        elseIf (l_nResidualError<1 and l_nResidualError>0.5)
+          sUI_ResidualStatus="[ ACCEPTABLE: "+toString("4.1",l_nResidualError)+" mm ]"
+          userPageAlert("Position 4 saved. Acceptable precision: "+toString("4.1",l_nResidualError)+" mm")
+        else
+          sUI_ResidualStatus="[ HIGH ERROR: "+toString("4.1",l_nResidualError)+" mm ]"
+          userPageAlert("Position 4 saved. WARNING: High residual scatter ("+toString("4.1",l_nResidualError)+" mm). Check tip touch-offs points!")
+        endIf
+        // Advance to Step 6, skip step 5 solver (XYZ review) 
+        nUI_CurrentStep=6
+        call uiUpdateStep()
+        if taskStatus("tsk_uiMonitorTilt")==1
+          taskKill("tsk_uiMonitorTilt")
+        endIf
+      endIf
+    break
+    case 5
+      // Advance from XYZ Review to Step 6 (+X Alignment) 
+      nUI_CurrentStep=6
+      call uiUpdateStep()
+    break
+    case 6
+      l_pCurrent=here(flange,world)
+      // Calculate linear distance between Pos 0 baseline and current point 
+      l_nDist=distance(pTeachMe[0],l_pCurrent)
+      if (l_nDist>=30)
+        pAlong_X=l_pCurrent
+        userPageAlert("+X Axis Point Recorded! Offset distance: "+toString("6.1",l_nDist)+" mm")
+        // Advance to Step 7 (+Y Axis Alignment) 
+        nUI_CurrentStep=7
+        call uiUpdateStep()
+      else
+        userPageAlert("Jog further along tool +X axis! Minimum distance is 30.0 mm (Current distance: "+toString("6.1",l_nDist)+" mm).")
+      endIf
+    break
+    case 7
+      l_pCurrent=here(flange,world)
+
+      //Calculate distance from Pos 0 baseline
+      l_nDist=distance(pTeachMe[0],l_pCurrent)
+
+      if (l_nDist>=30)
+        pAlong_Y=l_pCurrent
+        // 1. Calculate 6D Frame Orientation (RX, RY, RZ) using setFrame()
+        call calc_Tool_Rotations(pTeachMe,pAlong_X,pAlong_Y,tOutput_Tool)
+        // 2. Format complete 6D transform string for display in Step 8 
+        sUI_XYZResult="X: "+toString("5.0",tOutput_Tool.trsf.x)+", Y: "+toString("5.0",tOutput_Tool.trsf.y)+", Z: "+toString("5.0",tOutput_Tool.trsf.z)+" mm"
+        sUI_XYZResult=sUI_XYZResult+" and RX:"+toString("5.0",tOutput_Tool.trsf.rx)+", RY: "+toString("5.0",tOutput_Tool.trsf.ry)+", RZ: "+toString("5.0",tOutput_Tool.trsf.rz)+" deg"
+        userPageAlert("+Y Axis Point Recorded! Tool Center Point Calculator Complete!")
+        nUI_CurrentStep=8
+        call uiUpdateStep()
+      else
+        userPageAlert("Jog further along tool +Y axis! Minimum distance is 30.0 mm (Current distance: "+toString("6.1",l_nDist)+" mm).")
+      endIf
+    break
+    case 8
+      // Final Save Action: Tool transformation is already updated in tOutput_Tool 
+      userPageAlert("SUCCESS: TCP values saved to tOutput_Tool!")
+      // Return to Setup Pointers (Step 0) for next calibration
+      nUI_CurrentStep=0
+      call uiUpdateStep()
+    break
+  endSwitch
+end]]></Code>
+  </Program>
+</Programs>

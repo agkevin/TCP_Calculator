@@ -90,11 +90,11 @@
     // ------------------------------------------------------------- 
     case 6
       sUI_Title="STEP 5 OF 6: ALONG +X AXIS"
-      sUI_StepInstructions="Teach Point Along +X Axis with 'FRAME' jog mode"
+      sUI_StepInstructions="Teach Point for new tool along +X positive direction"
       sUI_ImageSrc="img/Along_X.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
-      sUI_InstructionTip="Jog tool away from reference pin purely along physical tool +X direction (minimum 30 mm). Press TEACH."
+      sUI_InstructionTip="Jog tool away from reference pin purely along new tool +X direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +Y button. Press TEACH."
       sUI_BtnNextText="TEACH +X POINT"
       sUI_BtnBackText="< BACK"
     break
@@ -103,11 +103,11 @@
     // ------------------------------------------------------------- 
     case 7
       sUI_Title="STEP 6 OF 6: ALONG +Y AXIS"
-      sUI_StepInstructions="Teach Point Along +Y Axis with 'FRAME' jog mode"
+      sUI_StepInstructions="Teach Point for new tool along +Y positive direction"
       sUI_ImageSrc="img/Along_Y.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
-      sUI_InstructionTip="Jog tool away from reference pin purely along physical tool +Y direction (minimum 30 mm). Press TEACH."
+      sUI_InstructionTip="Jog tool away from reference pin purely along new tool +Y direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +X button. Press TEACH."
       sUI_BtnNextText="TEACH +Y POINT"
       sUI_BtnBackText="< BACK"
     break

@@ -32,7 +32,7 @@
           // Position 2: Check vs Pos 0 AND separation from Pos 1 (pTeachMe[1]) 
           call calc_Angle_Difference(pTeachMe[1],l_pCurrent,l_nDiffPrev)
           if (l_nDiffPrev<10)
-            sUI_DispersionStatus="[ STILL AT POSITION 2 - TILT TOWARDS +RX ]"
+            sUI_DispersionStatus="[ STILL AT POSITION 2 - TILT TOWARDS -RX ]"
             bUI_AngleOk=false
             sUI_DispersionColor="#D9534F"
           elseIf (l_nDiffBase>=25 and l_nDiffPrev>=20)
@@ -40,7 +40,7 @@
             bUI_AngleOk=true
             sUI_DispersionColor="#28A745"
           else
-            sUI_DispersionStatus="[ JOG WRIST TOWARDS +RX ]"
+            sUI_DispersionStatus="[ JOG WRIST TOWARDS -RX ]"
             bUI_AngleOk=false
             sUI_DispersionColor="#D9534F"
           endIf

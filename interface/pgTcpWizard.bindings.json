@@ -13,6 +13,12 @@
       "event": "click",
       "data": "uiOnBackClicked",
       "priority": 10
+    },
+    {
+      "id": "btnMoveToBasePoint",
+      "event": "click",
+      "data": "uiOnMoveToBasePointClicked",
+      "priority": 10
     }
   ],
   "events": []

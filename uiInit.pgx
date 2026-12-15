@@ -37,6 +37,7 @@
   userPageBind("pgTcpWizard","lblDispersion","style.color",sUI_DispersionColor,1,"r1",1)
   userPageBind("pgTcpWizard","lblTiltContainer","className",sUI_TiltClass,1,"r1",1)
   userPageBind("pgTcpWizard","lblResultContainer","className",sUI_ResultClass,1,"r1",1)
+  userPageBind("pgTcpWizard", "btnMoveToBasePoint", "className", sUI_MoveBaseClass, 1, "r1", 1)
 
   //3. Display SP2 Graphical User Page
   l_nErr=userPage("pgTcpWizard")

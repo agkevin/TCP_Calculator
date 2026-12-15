@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="movToBasePoint">
+    <Code><![CDATA[begin
+  // ================================================================= 
+  // Executes joint move back to pTeachMe[0] when requested 
+  // =================================================================
+  if (bUI_MoveToBasePointReq == true) 
+  // Send robot to baseline touch-off pose 
+  movej(pTeachMe[0], flange, mNomSpeed) 
+  // Wait until arm completes trajectory or operator releases Move/Hold 
+  waitEndMove() 
+  // Clear flag after move is complete 
+  bUI_MoveToBasePointReq = false 
+  endIf
+end]]></Code>
+  </Program>
+</Programs>

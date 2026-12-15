@@ -16,6 +16,7 @@
       sUI_ImageSrc="img/Attach_Pointer.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="This wizard guides into teaching 6 points for TCP calculation! SETUP: Attach pointer to the robot flange or suction cups and place reference counter pointer on the table. From 'JOG' menu, select 'FRAME' jog mode, then press START."
       sUI_BtnNextText="START >"
       sUI_BtnBackText="< EXIT WIZARD"
@@ -29,6 +30,7 @@
       sUI_ImageSrc="img/Pos0.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Move pointer tip straight down. Then using XYZ buttons align tip against counter pointer. Press TEACH INITIAL POINT when aligned."
       sUI_BtnNextText="TEACH INITIAL POINT"
       sUI_BtnBackText="< BACK"
@@ -42,6 +44,7 @@
       sUI_ImageSrc="img/Pos1.png"
       sUI_TiltClass="card-visible"
       sUI_ResultClass="card-collapsed"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
       sUI_BtnNextText="TEACH POSITION 2"
       sUI_BtnBackText="< BACK"
@@ -55,6 +58,7 @@
       sUI_ImageSrc="img/Pos2.png"
       sUI_TiltClass="card-visible"
       sUI_ResultClass="card-collapsed"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
       sUI_BtnNextText="TEACH POSTION 3"
       sUI_BtnBackText="< BACK"
@@ -68,6 +72,7 @@
       sUI_ImageSrc="img/Pos3.png"
       sUI_TiltClass="card-visible"
       sUI_ResultClass="card-collapsed"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Tilt wrist until position check turns green (>= 25.0 deg). Then align tips with XYZ buttons and press TEACH."
       sUI_BtnNextText="TEACH POSITION 4"
       sUI_BtnBackText="< BACK"
@@ -81,6 +86,7 @@
       sUI_ImageSrc=""
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-visible"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Verify calculated tip position and residual error. Press NEXT to teach +X alignment axis."
       sUI_BtnNextText="NEXT >"
       sUI_BtnBackText="< BACK"
@@ -90,26 +96,30 @@
     // ------------------------------------------------------------- 
     case 6
       sUI_Title="STEP 5 OF 6: ALONG +X AXIS"
-      sUI_StepInstructions="Teach Point for new tool along +X positive direction"
+      sUI_StepInstructions="Teach Point for tool +X positive direction"
       sUI_ImageSrc="img/Along_X.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
-      sUI_InstructionTip="Jog tool away from reference pin purely along new tool +X direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +Y button. Press TEACH."
+      sUI_InstructionTip="Return to base point first, then jog away from reference pin purely along +X direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +Y button. Press TEACH."
       sUI_BtnNextText="TEACH +X POINT"
       sUI_BtnBackText="< BACK"
+      // Show "Move to base point" button on Steps 6 & 7 
+      sUI_MoveBaseClass = "card-visible"
     break
     // ------------------------------------------------------------- 
     // STEP 7: Teach Point Along +Y (pAlong_Y) 
     // ------------------------------------------------------------- 
     case 7
       sUI_Title="STEP 6 OF 6: ALONG +Y AXIS"
-      sUI_StepInstructions="Teach Point for new tool along +Y positive direction"
+      sUI_StepInstructions="Teach Point for tool +Y positive direction"
       sUI_ImageSrc="img/Along_Y.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-collapsed"
-      sUI_InstructionTip="Jog tool away from reference pin purely along new tool +Y direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +X button. Press TEACH."
+      sUI_InstructionTip="Return to base point first, then jog away from reference pin purely along +Y direction, minimum distance is 30 mm. IF FOLLOWING REFERENCE PICTURE, use 'FRAME' mode +X button. Press TEACH."
       sUI_BtnNextText="TEACH +Y POINT"
       sUI_BtnBackText="< BACK"
+      // Show "Move to base point" button on Steps 6 & 7 
+      sUI_MoveBaseClass = "card-visible"
     break
     // ------------------------------------------------------------- 
     // STEP 8: Review & Save Calculated TCP 
@@ -120,6 +130,7 @@
       sUI_ImageSrc=""
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-visible"
+      sUI_MoveBaseClass = "card-collapsed"
       sUI_InstructionTip="Review calculated TCP transformation and residual error. Press SAVE TO TOOL to update."
       sUI_BtnNextText="SAVE TO TOOL"
       sUI_BtnBackText="< EXIT WIZARD"

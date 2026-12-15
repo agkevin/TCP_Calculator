@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Programs xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.staubli.com/robotics/VAL3/Program/2">
+  <Program name="uiOnMoveToBasePointClicked">
+    <Code><![CDATA[begin
+  // ================================================================= 
+  // PROGRAM: uiOnMoveToBasePointClicked 
+  // Triggered when operator taps "Move to base point" 
+  // ================================================================= 
+  // Set motion request flag for motion control task 
+  bUI_MoveToBasePointReq = true 
+  //Create move task
+  taskCreate "Motion",10,movToBasePoint()
+  // Display instruction alert to operator 
+  userPageAlert("Hold MOVE / HOLD button on pendant to return to base point") 
+end]]></Code>
+  </Program>
+</Programs>

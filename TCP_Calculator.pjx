@@ -18,6 +18,8 @@
     <Program file="uiOnBackClicked.pgx" />
     <Program file="uiOnNextClicked.pgx" />
     <Program file="uiUpdateStep.pgx" />
+    <Program file="uiOnMoveToBasePointClicked.pgx" />
+    <Program file="movToBasePoint.pgx" />
   </Programs>
   <Database>
     <Data file="TCP_Calculator.dtx" />

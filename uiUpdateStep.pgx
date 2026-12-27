@@ -127,7 +127,7 @@
     case 8
       sUI_Title="CALCULATION COMPLETE"
       sUI_StepInstructions="Review & Save Tool Result"
-      sUI_ImageSrc=""
+      sUI_ImageSrc="img/TCP_reference_axis.png"
       sUI_TiltClass="card-collapsed"
       sUI_ResultClass="card-visible"
       sUI_MoveBaseClass = "card-collapsed"
@@ -136,8 +136,6 @@
       sUI_BtnBackText="< EXIT WIZARD"
     break
   endSwitch
-  // Immediately refresh HMI view on step change
-  userPageRefresh()
 end]]></Code>
   </Program>
 </Programs>
